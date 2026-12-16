@@ -6,7 +6,7 @@ Open **Frappe Cookie Consent Settings** in Desk as System Manager.
 - Consent Revision: integer, starts at 1. Increase when material purposes, categories or disclosure text change; old revisions must be requested again.
 - Preference Expiry (Days): defaults to 182. The configurable range is 1–365 days; this is a technical setting, not a statutory retention rule.
 - Offer Analytics / Marketing Category: off by default. Necessary is read-only. Offer categories only for actual disclosed purposes; this development candidate does not execute optional tags.
-- Record Consent Events: off by default. Enable only after configuring disclosures and retention responsibilities. See [Consent logging](CONSENT_LOGGING.md).
+- Enable Server-side Consent Logging: off by default. Enable only after configuring disclosures and retention responsibilities. See [Consent logging](CONSENT_LOGGING.md).
 - Default Language: a key in Translations.
 - Translations: native JSON Code field, keyed by lowercase locale (e.g. en, tr, de, pt-br, zh-hant). English and Turkish are seed examples, not a language allowlist.
 

@@ -1,6 +1,6 @@
 # Consent event logging (v0.2)
 
-Enable **Record Consent Events** in Frappe Cookie Consent Settings only after choosing the purposes and applicable notice. Logging is opt-in for the site operator and independent of the visitor's category choices: both refusal and acceptance can be recorded. The existing preference UI works with logging disabled.
+Enable **Enable Server-side Consent Logging** in Frappe Cookie Consent Settings only after choosing the purposes and applicable notice. Logging is opt-in for the site operator and independent of the visitor's category choices: both refusal and acceptance can be recorded. The existing preference UI works with logging disabled.
 
 ## Native data model
 
