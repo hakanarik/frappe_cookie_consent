@@ -1,0 +1,83 @@
+{
+  "doctype": "DocType",
+  "name": "Frappe Cookie Consent Settings",
+  "module": "Frappe Cookie Consent",
+  "issingle": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "enabled",
+    "revision",
+    "expiry_days",
+    "analytics_enabled",
+    "marketing_enabled",
+    "language_section",
+    "default_language",
+    "translations"
+  ],
+  "fields": [
+    {
+      "fieldname": "enabled",
+      "fieldtype": "Check",
+      "label": "Enabled",
+      "default": "0"
+    },
+    {
+      "fieldname": "revision",
+      "fieldtype": "Int",
+      "label": "Consent Revision",
+      "default": "1",
+      "reqd": 1,
+      "description": "Increase this number when consent purposes or disclosures change."
+    },
+    {
+      "fieldname": "expiry_days",
+      "fieldtype": "Int",
+      "label": "Preference Expiry (Days)",
+      "default": "182",
+      "reqd": 1
+    },
+    {
+      "fieldname": "analytics_enabled",
+      "fieldtype": "Check",
+      "label": "Offer Analytics Category",
+      "default": "0"
+    },
+    {
+      "fieldname": "marketing_enabled",
+      "fieldtype": "Check",
+      "label": "Offer Marketing Category",
+      "default": "0"
+    },
+    {
+      "fieldname": "language_section",
+      "fieldtype": "Section Break",
+      "label": "Language Configuration"
+    },
+    {
+      "fieldname": "default_language",
+      "fieldtype": "Data",
+      "label": "Default Language",
+      "default": "en",
+      "reqd": 1
+    },
+    {
+      "fieldname": "translations",
+      "fieldtype": "Code",
+      "label": "Translations",
+      "options": "JSON",
+      "reqd": 1,
+      "default": "{\n  \"en\": {\n    \"consent_title\": \"Cookie preferences\",\n    \"consent_description\": \"We use necessary cookies for core website functionality. You can choose whether to allow the optional categories described below.\",\n    \"accept_all\": \"Accept all\",\n    \"reject_all\": \"Reject optional\",\n    \"manage_preferences\": \"Manage preferences\",\n    \"preferences_title\": \"Cookie preferences\",\n    \"save_preferences\": \"Save preferences\",\n    \"close_preferences\": \"Close preferences\",\n    \"necessary_title\": \"Necessary\",\n    \"necessary_description\": \"Required for core website functionality and security.\",\n    \"analytics_title\": \"Analytics\",\n    \"analytics_description\": \"Optional measurement of website usage.\",\n    \"marketing_title\": \"Marketing\",\n    \"marketing_description\": \"Optional advertising and marketing measurement.\",\n    \"privacy_label\": \"Privacy policy\",\n    \"cookie_label\": \"Cookie policy\",\n    \"privacy_url\": \"\",\n    \"cookie_url\": \"\",\n    \"rtl\": false\n  },\n  \"tr\": {\n    \"consent_title\": \"Çerez tercihleri\",\n    \"consent_description\": \"Web sitesinin temel işlevleri için gerekli çerezleri kullanıyoruz. Aşağıda açıklanan isteğe bağlı kategorilere izin vermeyi seçebilirsiniz.\",\n    \"accept_all\": \"Tümünü kabul et\",\n    \"reject_all\": \"İsteğe bağlı olanları reddet\",\n    \"manage_preferences\": \"Tercihleri yönet\",\n    \"preferences_title\": \"Çerez tercihleri\",\n    \"save_preferences\": \"Tercihleri kaydet\",\n    \"close_preferences\": \"Tercihleri kapat\",\n    \"necessary_title\": \"Zorunlu\",\n    \"necessary_description\": \"Web sitesinin temel işlevleri ve güvenliği için gereklidir.\",\n    \"analytics_title\": \"Analitik\",\n    \"analytics_description\": \"Web sitesi kullanımının isteğe bağlı ölçümü.\",\n    \"marketing_title\": \"Pazarlama\",\n    \"marketing_description\": \"İsteğe bağlı reklam ve pazarlama ölçümü.\",\n    \"privacy_label\": \"Gizlilik politikası\",\n    \"cookie_label\": \"Çerez politikası\",\n    \"privacy_url\": \"\",\n    \"cookie_url\": \"\",\n    \"rtl\": false\n  }\n}",
+      "description": "Language-code keyed JSON. Add any language; English and Turkish are examples. See Configuration documentation. Plain text and policy URLs only."
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}
