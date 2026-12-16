@@ -16,6 +16,9 @@
     "gtm_container_id",
     "manage_optional_scripts",
     "cookie_cleanup_rules",
+    "governance_section",
+    "log_retention_days",
+    "auto_prune_expired_logs",
     "language_section",
     "default_language",
     "translations"
@@ -94,6 +97,26 @@
       "options": "JSON",
       "default": "{}",
       "description": "Explicit analytics/marketing cookies (name or prefix, optional path/domain). No essential/session cookies. See documentation."
+    },
+    {
+      "fieldname": "governance_section",
+      "fieldtype": "Section Break",
+      "label": "Governance & Log Retention"
+    },
+    {
+      "fieldname": "log_retention_days",
+      "fieldtype": "Int",
+      "label": "Consent Log Retention (Days)",
+      "default": "0",
+      "description": "0 disables automatic retention cutoff. Set 1-3650 days according to your documented retention policy before enabling pruning."
+    },
+    {
+      "fieldname": "auto_prune_expired_logs",
+      "fieldtype": "Check",
+      "label": "Automatically Prune Expired Consent Logs Daily",
+      "default": "0",
+      "depends_on": "eval:cint(doc.log_retention_days) > 0",
+      "description": "Off by default. Requires Consent Log Retention (Days) >= 1 and Frappe scheduler."
     },
     {
       "fieldname": "language_section",

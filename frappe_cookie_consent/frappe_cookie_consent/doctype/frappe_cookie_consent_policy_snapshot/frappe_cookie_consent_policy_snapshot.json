@@ -1,0 +1,147 @@
+{
+  "doctype": "DocType",
+  "name": "Frappe Cookie Consent Policy Snapshot",
+  "module": "Frappe Cookie Consent",
+  "engine": "InnoDB",
+  "field_order": [
+    "revision",
+    "content_hash",
+    "captured_at_utc",
+    "captured_by",
+    "policy_section",
+    "default_language",
+    "expiry_days",
+    "analytics_enabled",
+    "marketing_enabled",
+    "logging_enabled",
+    "gtm_enabled",
+    "gtm_container_id",
+    "manage_optional_scripts",
+    "payload_section",
+    "translations_json",
+    "cookie_cleanup_rules_json"
+  ],
+  "fields": [
+    {
+      "fieldname": "revision",
+      "label": "Policy Revision",
+      "fieldtype": "Int",
+      "reqd": 1,
+      "read_only": 1,
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "content_hash",
+      "label": "Content SHA-256",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "read_only": 1,
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "captured_at_utc",
+      "label": "Captured At (UTC)",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "read_only": 1,
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "captured_by",
+      "label": "Captured By",
+      "fieldtype": "Data",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "policy_section",
+      "label": "Active Policy Parameters",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "default_language",
+      "label": "Default Language",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "expiry_days",
+      "label": "Preference Expiry (Days)",
+      "fieldtype": "Int",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "analytics_enabled",
+      "label": "Offer Analytics Category",
+      "fieldtype": "Check",
+      "read_only": 1
+    },
+    {
+      "fieldname": "marketing_enabled",
+      "label": "Offer Marketing Category",
+      "fieldtype": "Check",
+      "read_only": 1
+    },
+    {
+      "fieldname": "logging_enabled",
+      "label": "Server-side Consent Logging",
+      "fieldtype": "Check",
+      "read_only": 1
+    },
+    {
+      "fieldname": "gtm_enabled",
+      "label": "Google Tag Manager Enabled",
+      "fieldtype": "Check",
+      "read_only": 1
+    },
+    {
+      "fieldname": "gtm_container_id",
+      "label": "GTM Container ID",
+      "fieldtype": "Data",
+      "read_only": 1
+    },
+    {
+      "fieldname": "manage_optional_scripts",
+      "label": "Manage Category-marked Scripts",
+      "fieldtype": "Check",
+      "read_only": 1
+    },
+    {
+      "fieldname": "payload_section",
+      "label": "Captured Disclosures & Cleanup Rules",
+      "fieldtype": "Section Break"
+    },
+    {
+      "fieldname": "translations_json",
+      "label": "Translations Snapshot (JSON)",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "cookie_cleanup_rules_json",
+      "label": "Cookie Cleanup Rules Snapshot (JSON)",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "reqd": 1,
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "report": 1
+    }
+  ],
+  "sort_field": "captured_at_utc",
+  "sort_order": "DESC",
+  "title_field": "content_hash",
+  "allow_rename": 0
+}

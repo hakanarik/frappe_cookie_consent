@@ -4,6 +4,7 @@ import json
 import re
 from urllib.parse import urlsplit
 
+from frappe_cookie_consent.retention import validate_retention
 from frappe_cookie_consent.tracking_config import tracking_config
 
 LANGUAGE_CODE = re.compile(r"[a-z]{2,8}(?:-[a-z0-9]{1,8})*\Z")
@@ -115,6 +116,8 @@ def validate_settings(settings):
     expiry = _integer(settings.get("expiry_days"), "Expiry days", 1, 365)
     if enabled and not (analytics or marketing):
         raise ValueError("Enable at least one optional category before enabling the banner.")
+    # Validate admin-only retention fields without exposing them in public config.
+    validate_retention(settings)
     return {
         "enabled": enabled,
         "revision": revision,

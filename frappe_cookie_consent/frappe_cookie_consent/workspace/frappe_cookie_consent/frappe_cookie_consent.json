@@ -1,0 +1,105 @@
+{
+ "app": "frappe_cookie_consent",
+ "charts": [],
+ "content": "[{\"id\":\"fcc_hdr_main\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Cookie Consent</b></span>\",\"col\":12}},{\"id\":\"fcc_sc_settings\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Consent Settings\",\"col\":4}},{\"id\":\"fcc_sc_logs\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Consent Logs\",\"col\":4}},{\"id\":\"fcc_sc_snapshots\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Policy Snapshots\",\"col\":4}},{\"id\":\"fcc_sp_1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"fcc_card_cfg\",\"type\":\"card\",\"data\":{\"card_name\":\"Configuration & Governance\",\"col\":6}},{\"id\":\"fcc_card_audit\",\"type\":\"card\",\"data\":{\"card_name\":\"Consent Records & Policy History\",\"col\":6}}]",
+ "creation": "2026-12-17 00:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "shield",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "Frappe Cookie Consent",
+ "link_type": "DocType",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Configuration & Governance",
+   "link_count": 1,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Frappe Cookie Consent Settings",
+   "link_count": 0,
+   "link_to": "Frappe Cookie Consent Settings",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Consent Records & Policy History",
+   "link_count": 2,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Frappe Cookie Consent Log",
+   "link_count": 0,
+   "link_to": "Frappe Cookie Consent Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Frappe Cookie Consent Policy Snapshot",
+   "link_count": 0,
+   "link_to": "Frappe Cookie Consent Policy Snapshot",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-17 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Frappe Cookie Consent",
+ "name": "Frappe Cookie Consent",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 80.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Consent Settings",
+   "link_to": "Frappe Cookie Consent Settings",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Consent Logs",
+   "link_to": "Frappe Cookie Consent Log",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Policy Snapshots",
+   "link_to": "Frappe Cookie Consent Policy Snapshot",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "Frappe Cookie Consent",
+ "type": "Workspace"
+}

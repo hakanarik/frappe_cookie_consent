@@ -1,4 +1,4 @@
-# Installation (v0.3.0 consent-controlled tracking candidate)
+# Installation (v0.4.0 governance & Desk app candidate)
 
 Frappe v16, Python 3.14+; ERPNext is not required. Standard Frappe Bench commands (or the equivalent operations in your supported Pilot setup). Use a disposable development site until real runtime smoke tests have passed. The PR must be reviewed/merged before treating the default branch as installable.
 
