@@ -1,4 +1,4 @@
-# Installation (v0.1.0 foundation candidate)
+# Installation (v0.2.0 consent logging candidate)
 
 Frappe v16, Python 3.14+; ERPNext is not required. Standard Frappe Bench commands (or the equivalent operations in your supported Pilot setup). Use a disposable development site until real runtime smoke tests have passed. The PR must be reviewed/merged before treating the default branch as installable.
 
@@ -38,4 +38,4 @@ Disable and remove the two includes to roll back the integration. A stored prefe
 - Check EN, TR, a newly added language (including regional and RTL examples), and fallback; no browser language override.
 - Verify accept/reject, independent category selection, persistence across reload/language, preference reopening, revision reset, expiry, accessibility and mobile/desktop.
 - Check excluded Desk, login, portal and other public pages without includes; no assets, banner or optional network activity.
-- Confirm no external tracking vendors, script activation, or consent-event server logs are introduced by this candidate.
+- Confirm no external tracking vendors or script activation. Verify logging disabled by default, then enable it and run the logging acceptance checks in [Consent logging](CONSENT_LOGGING.md).

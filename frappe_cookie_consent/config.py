@@ -73,7 +73,7 @@ def parse_translations(raw):
         raise ValueError("Configure at least one language.")
     public = {}
     for language, profile in translations.items():
-        if not LANGUAGE_CODE.fullmatch(language) or not isinstance(profile, dict):
+        if len(language) > 100 or not LANGUAGE_CODE.fullmatch(language) or not isinstance(profile, dict):
             raise ValueError("Use lowercase language codes such as en, tr, pt-br or zh-hant.")
         if set(profile) - set(TEXT_FIELDS) - set(URL_FIELDS) - {"rtl"}:
             raise ValueError("Unknown translation field.")
@@ -104,6 +104,7 @@ def validate_settings(settings):
     enabled = _flag(settings.get("enabled", 0))
     analytics = _flag(settings.get("analytics_enabled", 0))
     marketing = _flag(settings.get("marketing_enabled", 0))
+    logging = _flag(settings.get("logging_enabled", 0))
     translations = parse_translations(settings.get("translations"))
     default_language = settings.get("default_language")
     if not isinstance(default_language, str) or default_language not in translations:
@@ -119,5 +120,6 @@ def validate_settings(settings):
         "default_language": default_language,
         "analytics_enabled": analytics,
         "marketing_enabled": marketing,
+        "logging_enabled": logging,
         "translations": translations,
     }

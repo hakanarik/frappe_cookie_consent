@@ -1,0 +1,75 @@
+{
+  "doctype": "DocType",
+  "name": "Frappe Cookie Consent Log",
+  "module": "Frappe Cookie Consent",
+  "engine": "InnoDB",
+  "field_order": [
+    "consent_id",
+    "revision",
+    "categories_json",
+    "language",
+    "client_timestamp",
+    "recorded_at_utc"
+  ],
+  "fields": [
+    {
+      "fieldname": "consent_id",
+      "label": "Consent ID",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "read_only": 1,
+      "search_index": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "revision",
+      "label": "Policy Revision",
+      "fieldtype": "Int",
+      "reqd": 1,
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "categories_json",
+      "label": "Consent Categories",
+      "fieldtype": "Code",
+      "options": "JSON",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "language",
+      "label": "Language",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "client_timestamp",
+      "label": "Browser Choice Time (UTC, Unverified)",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "recorded_at_utc",
+      "label": "Server Receipt Time (UTC)",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "read_only": 1,
+      "in_list_view": 1,
+      "search_index": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "report": 1
+    }
+  ],
+  "sort_field": "recorded_at_utc",
+  "sort_order": "DESC",
+  "title_field": "consent_id",
+  "allow_rename": 0
+}

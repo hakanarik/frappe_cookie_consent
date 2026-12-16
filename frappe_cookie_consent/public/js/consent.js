@@ -68,7 +68,10 @@
             cache: "no-store", headers: {"Accept": "application/json"}});
         if (!response.ok) return;
         const {message: config} = await response.json();
-        if (!config || config.enabled !== true || !config.translations) return;
+        if (!config) return;
+        const logger = window.FrappeCookieConsentLogger
+            ? window.FrappeCookieConsentLogger.setup(config) : {record() {}};
+        if (config.enabled !== true || !config.translations) return;
         if (!owns(config.translations, config.default_language)) return;
         if (!config.analytics_enabled && !config.marketing_enabled) return;
 
@@ -99,6 +102,8 @@
                 preferencesModal: {layout: "box", equalWeightButtons: true}
             },
             categories,
+            onConsent: ({cookie}) => logger.record(cookie, language),
+            onChange: ({cookie}) => logger.record(cookie, language),
             language: {default: language, translations, rtl}
         });
         for (const button of document.querySelectorAll("[data-fcc-preferences]")) {

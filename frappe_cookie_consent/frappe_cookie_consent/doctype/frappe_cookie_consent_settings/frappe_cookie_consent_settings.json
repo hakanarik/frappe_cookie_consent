@@ -10,6 +10,7 @@
     "expiry_days",
     "analytics_enabled",
     "marketing_enabled",
+    "logging_enabled",
     "language_section",
     "default_language",
     "translations"
@@ -47,6 +48,13 @@
       "fieldtype": "Check",
       "label": "Offer Marketing Category",
       "default": "0"
+    },
+    {
+      "fieldname": "logging_enabled",
+      "fieldtype": "Check",
+      "label": "Enable Server-side Consent Logging",
+      "default": "0",
+      "description": "Record anonymous consent choices on the server. Off by default; configure privacy disclosures before enabling."
     },
     {
       "fieldname": "language_section",
