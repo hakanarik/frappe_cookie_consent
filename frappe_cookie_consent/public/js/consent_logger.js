@@ -3,7 +3,8 @@
 
     const PREFIX = "fcc_pending_event:";
     const RECEIPT = "fcc_last_receipt";
-    const TTL = 7 * 24 * 60 * 60 * 1000;
+    const DAY = 24 * 60 * 60 * 1000;
+    const TTL = 7 * DAY;
     const MAX_PENDING = 64;
     const endpoint = "/api/method/frappe_cookie_consent.api.save_consent";
     const warn = () => console.warn("Frappe Cookie Consent could not persist a consent event.");
@@ -53,22 +54,80 @@
         try { local = window.localStorage; } catch (_) {}
         try { session = window.sessionStorage; } catch (_) {}
         const memory = new Map();
-        let lastReceipt = "";
-        try { lastReceipt = session.getItem(RECEIPT) || ""; } catch (_) {}
+        let lastReceipt = null;
+        const expiryDays = Number.isInteger(config.expiry_days) &&
+            config.expiry_days >= 1 && config.expiry_days <= 365 ? config.expiry_days : 182;
+        const receiptLifetime = expiryDays * DAY;
         let enabled = config.enabled === true && config.logging_enabled === true;
         let flushing = false;
         let rerun = false;
 
+        function validReceipt(receipt) {
+            return receipt && typeof receipt.name === "string" &&
+                receipt.name.startsWith(PREFIX) &&
+                Number.isFinite(receipt.chosenAt) && receipt.chosenAt <= Date.now() &&
+                Number.isFinite(receipt.expiresAt) &&
+                Date.now() < Math.min(receipt.expiresAt, receipt.chosenAt + receiptLifetime);
+        }
+
+        function readReceipt(storage) {
+            try {
+                const raw = storage.getItem(RECEIPT);
+                if (raw === null) return null;
+                const receipt = JSON.parse(raw);
+                if (validReceipt(receipt)) return receipt;
+            } catch (_) {}
+            remove(storage, RECEIPT);
+            return null;
+        }
+
+        function acknowledged(name) {
+            // Re-read the shared receipt so a different tab's acknowledgement
+            // also suppresses a retry. Memory/session are storage fallbacks.
+            return [readReceipt(local), readReceipt(session), lastReceipt]
+                .some(receipt => validReceipt(receipt) && receipt.name === name);
+        }
+
+        function rememberReceipt(name, event) {
+            const chosenAt = Math.min(Date.now(), Date.parse(event.client_timestamp));
+            const receipt = {name, chosenAt, expiresAt: chosenAt + receiptLifetime};
+            if (!validReceipt(receipt)) return;
+
+            // A delayed acknowledgement must not replace a newer receipt.
+            const current = [readReceipt(local), readReceipt(session), lastReceipt]
+                .filter(validReceipt)
+                .sort((a, b) => b.chosenAt - a.chosenAt)[0];
+            if (current && current.chosenAt > chosenAt) return;
+
+            lastReceipt = receipt;
+            try {
+                local.setItem(RECEIPT, JSON.stringify(receipt));
+                remove(session, RECEIPT);
+            } catch (_) {
+                try { session.setItem(RECEIPT, JSON.stringify(receipt)); } catch (_) {}
+            }
+        }
+
         function clear() {
             for (const name of keys(local)) remove(local, name);
+            remove(local, RECEIPT);
             remove(session, RECEIPT);
             memory.clear();
-            lastReceipt = "";
+            lastReceipt = null;
         }
 
         if (!enabled) {
             clear();
             return {record() {}};
+        }
+
+        // Drop expired receipts even when there is no pending event.
+        readReceipt(local);
+        readReceipt(session);
+
+        function dropPending(name) {
+            memory.delete(name);
+            remove(local, name);
         }
 
         function pending() {
@@ -80,6 +139,8 @@
                         item.queued > Date.now() || Date.now() - item.queued > TTL) {
                         remove(local, name);
                         warn();
+                    } else if (acknowledged(name)) {
+                        dropPending(name);
                     } else if (!memory.has(name)) {
                         memory.set(name, {event, queued: item.queued});
                     }
@@ -95,6 +156,10 @@
             try {
                 for (const [name, item] of pending()) {
                     if (!enabled) break;
+                    if (acknowledged(name)) {
+                        dropPending(name);
+                        continue;
+                    }
                     if (Date.now() - item.queued > TTL) {
                         memory.delete(name);
                         remove(local, name);
@@ -130,10 +195,8 @@
                             break;
                         }
                         // Only a successful server acknowledgement is a receipt.
-                        lastReceipt = name;
-                        try { session.setItem(RECEIPT, name); } catch (_) {}
-                        memory.delete(name);
-                        remove(local, name);
+                        rememberReceipt(name, item.event);
+                        dropPending(name);
                     } catch (_) {
                         warn();
                         break;
@@ -163,7 +226,10 @@
             });
             if (!event) { warn(); return; }
             const name = key(event);
-            if (name === lastReceipt) return;
+            if (acknowledged(name)) {
+                dropPending(name);
+                return;
+            }
             const queued = pending();
             if (memory.has(name)) { void flush(); return; }
             if (queued.length >= MAX_PENDING) { warn(); void flush(); return; }

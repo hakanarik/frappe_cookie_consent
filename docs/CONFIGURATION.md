@@ -28,7 +28,7 @@ Each language profile contains these required plain-text fields:
 
 The initial translation JSON is shown in the Desk field. Each profile must have all required text fields even if optional categories are not yet offered. Plain text is escaped before being passed to the upstream HTML-rendering interface; arbitrary HTML, scripts and unsafe URL schemes are not accepted as executable content. Review actual policy URLs and purposes; the generic seed text is illustrative.
 
-The cookie fcc_consent uses the upstream preference lifecycle (host-only via an empty domain, path=/, SameSite=Lax, Secure on HTTPS, no localStorage). CookieConsent provides the consent ID in the cookie. With event logging enabled, the random ID is sent to the site endpoint without account credentials. The preference itself remains in the cookie; localStorage is used only for a bounded pending-delivery queue.
+The cookie fcc_consent uses the upstream preference lifecycle (host-only via an empty domain, path=/, SameSite=Lax, Secure on HTTPS, no localStorage). CookieConsent provides the consent ID in the cookie. With event logging enabled, the random ID is sent to the site endpoint without account credentials. The preference itself remains in the cookie; localStorage is used only for a bounded pending-delivery queue and the expiring last acknowledged event receipt.
 
 The public API is GET /api/method/frappe_cookie_consent.api.get_public_config and exposes only validated non-secret presentation settings. Its disabled or invalid response is {"enabled": false}. The JSON translations are public by design; do not enter private data or credentials.
 
