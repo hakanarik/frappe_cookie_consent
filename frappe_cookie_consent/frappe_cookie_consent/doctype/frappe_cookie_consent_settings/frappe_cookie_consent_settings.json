@@ -11,6 +11,11 @@
     "analytics_enabled",
     "marketing_enabled",
     "logging_enabled",
+    "tracking_section",
+    "gtm_enabled",
+    "gtm_container_id",
+    "manage_optional_scripts",
+    "cookie_cleanup_rules",
     "language_section",
     "default_language",
     "translations"
@@ -55,6 +60,40 @@
       "label": "Enable Server-side Consent Logging",
       "default": "0",
       "description": "Record anonymous consent choices on the server. Off by default; configure privacy disclosures before enabling."
+    },
+    {
+      "fieldname": "tracking_section",
+      "fieldtype": "Section Break",
+      "label": "Optional Tracking Integrations"
+    },
+    {
+      "fieldname": "gtm_enabled",
+      "fieldtype": "Check",
+      "label": "Enable Google Tag Manager (Basic Consent Mode)",
+      "default": "0",
+      "description": "Load GTM only after an offered optional category is granted. Remove other GTM/Google tag snippets first."
+    },
+    {
+      "fieldname": "gtm_container_id",
+      "fieldtype": "Data",
+      "label": "GTM Container ID",
+      "depends_on": "eval:doc.gtm_enabled",
+      "description": "Public GTM container ID (GTM-...). Do not enter credentials."
+    },
+    {
+      "fieldname": "manage_optional_scripts",
+      "fieldtype": "Check",
+      "label": "Manage Category-marked Scripts",
+      "default": "0",
+      "description": "Enable Orestbida native script management for explicitly marked scripts on included public pages."
+    },
+    {
+      "fieldname": "cookie_cleanup_rules",
+      "fieldtype": "Code",
+      "label": "Category Cookie Cleanup Rules (JSON)",
+      "options": "JSON",
+      "default": "{}",
+      "description": "Explicit analytics/marketing cookies (name or prefix, optional path/domain). No essential/session cookies. See documentation."
     },
     {
       "fieldname": "language_section",

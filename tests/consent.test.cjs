@@ -5,6 +5,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const test = require("node:test");
 const source = fs.readFileSync(path.join(__dirname, "../frappe_cookie_consent/public/js/consent.js"), "utf8");
+const bridgeSource = fs.readFileSync(path.join(__dirname, "../frappe_cookie_consent/public/js/consent_tracking.js"), "utf8");
 const metadata = JSON.parse(fs.readFileSync(path.join(__dirname,
     "../frappe_cookie_consent/frappe_cookie_consent/doctype/frappe_cookie_consent_settings/frappe_cookie_consent_settings.json"), "utf8"));
 const translations = JSON.parse(metadata.fields.find((field) => field.fieldname === "translations").default);
@@ -14,10 +15,14 @@ function config() {
 }
 
 async function simulate(settings, lang="en", {fail=false, noLibrary=false, protocol="https:"}={}) {
-    let calls = [], fetches = 0, opened = 0;
+    let calls = [], fetches = 0, opened = 0, effects = [];
     const button = {hidden: true, textContent: "", addEventListener(event, handler) { this[event] = handler; }};
-    const window = {location: {protocol}};
-    if (!noLibrary) window.CookieConsent = {run: async (value) => calls.push(value), showPreferences: () => opened++};
+    const window = {location: {protocol, hostname: "www.example.org"}};
+    if (!noLibrary) window.CookieConsent = {
+        run: async value => calls.push(value), showPreferences: () => opened++,
+        loadScript: async url => {effects.push(["gtm",url]);return true;}
+    };
+    window.FrappeCookieConsentLogger = {setup:()=>({record:cookie=>effects.push(["log",cookie.categories])})};
     const context = vm.createContext({
         window, document: {documentElement: {lang}, readyState: "complete", querySelectorAll: () => [button]},
         fetch: async (url, options) => {
@@ -30,9 +35,10 @@ async function simulate(settings, lang="en", {fail=false, noLibrary=false, proto
         },
         console: {warn() {}}
     });
+    vm.runInContext(bridgeSource, context);
     vm.runInContext(source, context);
     await new Promise((resolve) => setImmediate(resolve));
-    return {calls, button, context, opened: () => opened, fetches: () => fetches};
+    return {calls, button, context, effects, opened: () => opened, fetches: () => fetches};
 }
 
 test("disabled and failed config keep the UI inactive", async () => {
@@ -104,4 +110,56 @@ test("double inclusion starts only one request; local HTTP can store preferences
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(r.fetches(), 1);
     assert.equal(r.calls[0].cookie.secure, false);
+});
+
+test("native script management and scoped cleanup on withdrawal are opt-in", async () => {
+    const input=config();
+    input.manage_optional_scripts=true;
+    input.cookie_cleanup_rules={analytics:[
+        {name:"_gid",path:"/"},
+        {prefix:"_ga.",domain:".example.org",path:"/"},
+        {name:"outside",domain:"evil.example",path:"/"}
+    ],marketing:[{name:"_gcl_au",path:"/"}]};
+    const r=await simulate(input);
+    const c=r.calls[0];
+    assert.equal(c.manageScriptTags,true);
+    assert.equal(c.autoClearCookies,true);
+    assert.equal(c.categories.necessary.autoClear,undefined);
+    assert.equal(c.categories.analytics.autoClear.reloadPage,true);
+    const cookies=c.categories.analytics.autoClear.cookies;
+    assert.equal(cookies.length,2);
+    assert.equal(cookies[0].name,"_gid");
+    assert.equal(cookies[1].name.test("_ga.123"),true);
+    assert.equal(cookies[1].name.test("_gax123"),false);
+    assert.equal(c.categories.marketing.autoClear.cookies[0].name,"_gcl_au");
+});
+
+test("GTM withdrawal uses native reload even with empty cleanup rules",async()=>{
+    const input=config();input.gtm_enabled=true;
+    const r=await simulate(input);
+    assert.equal(r.calls[0].manageScriptTags,false);
+    assert.equal(r.calls[0].autoClearCookies,true);
+    assert.equal(r.calls[0].categories.analytics.autoClear.reloadPage,true);
+    assert.equal(r.calls[0].categories.analytics.autoClear.cookies.length,0);
+});
+
+test("cleanup alone never reloads the document",async()=>{
+    const input=config();input.cookie_cleanup_rules={analytics:[{name:"_ga"}]};
+    const r=await simulate(input);
+    assert.equal(r.calls[0].autoClearCookies,true);
+    assert.equal(r.calls[0].categories.analytics.autoClear.reloadPage,false);
+});
+
+test("shared upstream callback records consent before GTM, logs withdrawal without reloading loader",async()=>{
+    const input=config();input.gtm_enabled=true;input.gtm_container_id="GTM-ABC123";
+    const r=await simulate(input);
+    const c=r.calls[0];
+    assert.equal(r.effects.length,0);
+    c.onConsent({cookie:{revision:3,categories:["necessary","analytics"]}});
+    assert.equal(r.effects[0][0],"log");
+    assert.equal(r.effects[1][0],"gtm");
+    c.onChange({cookie:{revision:3,categories:["necessary"]}});
+    assert.equal(r.effects[2][0],"log");
+    assert.equal(r.effects.filter(e=>e[0]==="gtm").length,1);
+    assert.equal(c.categories.analytics.autoClear.reloadPage,true);
 });

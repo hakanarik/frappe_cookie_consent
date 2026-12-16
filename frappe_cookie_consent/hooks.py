@@ -2,7 +2,7 @@ app_name = "frappe_cookie_consent"
 app_title = "Frappe Cookie Consent"
 app_publisher = "Hakan Arik"
 app_description = "Self-hosted cookie consent powered by Orestbida CookieConsent."
-app_email = ""
+app_email = "arikhakan@gmail.com"
 app_license = "MIT"
 
 after_install = "frappe_cookie_consent.install.after_install"
