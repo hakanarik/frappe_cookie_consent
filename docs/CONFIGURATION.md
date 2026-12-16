@@ -6,6 +6,7 @@ Open **Frappe Cookie Consent Settings** in Desk as System Manager.
 - Consent Revision: integer, starts at 1. Increase when material purposes, categories or disclosure text change; old revisions must be requested again.
 - Preference Expiry (Days): defaults to 182. The configurable range is 1–365 days; this is a technical setting, not a statutory retention rule.
 - Offer Analytics / Marketing Category: off by default. Necessary is read-only. Offer categories only for actual disclosed purposes; this development candidate does not execute optional tags.
+- Record Consent Events: off by default. Enable only after configuring disclosures and retention responsibilities. See [Consent logging](CONSENT_LOGGING.md).
 - Default Language: a key in Translations.
 - Translations: native JSON Code field, keyed by lowercase locale (e.g. en, tr, de, pt-br, zh-hant). English and Turkish are seed examples, not a language allowlist.
 
@@ -27,7 +28,7 @@ Each language profile contains these required plain-text fields:
 
 The initial translation JSON is shown in the Desk field. Each profile must have all required text fields even if optional categories are not yet offered. Plain text is escaped before being passed to the upstream HTML-rendering interface; arbitrary HTML, scripts and unsafe URL schemes are not accepted as executable content. Review actual policy URLs and purposes; the generic seed text is illustrative.
 
-The cookie fcc_consent uses the upstream preference lifecycle (host-only via an empty domain, path=/, SameSite=Lax, Secure on HTTPS, no localStorage). CookieConsent provides the consent ID in the cookie. v0.1 does not send it to a server.
+The cookie fcc_consent uses the upstream preference lifecycle (host-only via an empty domain, path=/, SameSite=Lax, Secure on HTTPS, no localStorage). CookieConsent provides the consent ID in the cookie. With event logging enabled, the random ID is sent to the site endpoint without account credentials. The preference itself remains in the cookie; localStorage is used only for a bounded pending-delivery queue.
 
 The public API is GET /api/method/frappe_cookie_consent.api.get_public_config and exposes only validated non-secret presentation settings. Its disabled or invalid response is {"enabled": false}. The JSON translations are public by design; do not enter private data or credentials.
 
