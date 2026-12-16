@@ -4,6 +4,8 @@ import json
 import re
 from urllib.parse import urlsplit
 
+from frappe_cookie_consent.tracking_config import tracking_config
+
 LANGUAGE_CODE = re.compile(r"[a-z]{2,8}(?:-[a-z0-9]{1,8})*\Z")
 TEXT_FIELDS = (
     "consent_title", "consent_description", "accept_all", "reject_all",
@@ -121,5 +123,6 @@ def validate_settings(settings):
         "analytics_enabled": analytics,
         "marketing_enabled": marketing,
         "logging_enabled": logging,
+        **tracking_config(settings, _flag),
         "translations": translations,
     }

@@ -4,7 +4,7 @@ An open-source, self-hosted cookie consent application for Frappe Framework v16.
 
 **Powered by [Orestbida CookieConsent v3](https://github.com/orestbida/cookieconsent).** This project uses the upstream consent UI and preference lifecycle rather than implementing a second consent engine. The upstream MIT-licensed v3.3.1 browser assets are self-hosted and unmodified; see [third-party notices](docs/THIRD_PARTY.md).
 
-## Status: v0.2.0 consent logging candidate
+## Status: v0.3.0 consent-controlled tracking candidate
 
 - Native single DocType: **Frappe Cookie Consent Settings**.
 - Explicit public-page integration; no global website or Desk hooks.
@@ -12,13 +12,14 @@ An open-source, self-hosted cookie consent application for Frappe Framework v16.
 - Equal accept/reject controls and reopening preferences.
 - Configurable language profiles, with English and Turkish examples. Add any language in settings without changing JavaScript. Document locale drives selection; the site-configured fallback applies if unavailable.
 - Optional anonymous server-side consent events, idempotent retries and native read-only log access.
-- No external SaaS, CDN, or ERPNext requirement.
+- Optional Basic Consent Mode v2 and GTM integration; native Orestbida category scripts and scoped cookie cleanup.
+- No external SaaS, CDN, or ERPNext requirement for the consent UI and logging. GTM is an optional external service.
 
-**This candidate does not load, block or stop existing tracking tags, clear vendor cookies or integrate GTM.** Do not treat it as a production CMP or deploy it as the only control on a tracked website. Policy history, retention automation, Google Consent Mode v2 and production verification are subsequent work. GDPR/KVKK-oriented controls are a project goal, not legal advice, certification or a compliance guarantee.
+**Optional tracking is disabled by default.** This candidate controls only its own GTM loader and explicitly marked scripts; it cannot control unrelated tags or automatically configure a GTM container. Read [Tracking integration](docs/TRACKING_INTEGRATION.md) and verify actual tags before enabling production tracking. Policy history, retention automation and production verification are subsequent work. GDPR/KVKK-oriented controls are a project goal, not legal advice, certification or a compliance guarantee.
 
 ## Installation
 
-See [Installation](docs/INSTALLATION.md) and [Configuration](docs/CONFIGURATION.md). Installation and server-side logging are disabled by default. See [Consent logging](docs/CONSENT_LOGGING.md).
+See [Installation](docs/INSTALLATION.md) and [Configuration](docs/CONFIGURATION.md). The banner, server-side logging and optional tracking integrations are disabled by default. See [Consent logging](docs/CONSENT_LOGGING.md).
 
 ## Roadmap
 
@@ -29,7 +30,7 @@ See [Installation](docs/INSTALLATION.md) and [Configuration](docs/CONFIGURATION.
 - v0.9: end-to-end verification including Ratbe corporate site.
 - v1.0: human-accepted stable release.
 
-v0.1 is merged; v0.2 is a candidate awaiting real Frappe runtime and browser acceptance. Later milestones are planned.
+v0.1 and v0.2 are merged. v0.3 is a candidate awaiting real Frappe upgrade, browser and GTM acceptance; later milestones are planned.
 
 ## Source tests
 

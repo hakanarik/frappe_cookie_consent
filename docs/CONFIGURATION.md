@@ -5,8 +5,11 @@ Open **Frappe Cookie Consent Settings** in Desk as System Manager.
 - Enabled: off by default. A public template must explicitly include the assets.
 - Consent Revision: integer, starts at 1. Increase when material purposes, categories or disclosure text change; old revisions must be requested again.
 - Preference Expiry (Days): defaults to 182. The configurable range is 1–365 days; this is a technical setting, not a statutory retention rule.
-- Offer Analytics / Marketing Category: off by default. Necessary is read-only. Offer categories only for actual disclosed purposes; this development candidate does not execute optional tags.
+- Offer Analytics / Marketing Category: off by default. Necessary is read-only. Offer categories only for actual disclosed purposes; optional tracking is disabled unless explicitly configured.
 - Enable Server-side Consent Logging: off by default. Enable only after configuring disclosures and retention responsibilities. See [Consent logging](CONSENT_LOGGING.md).
+- Enable Google Tag Manager (Basic Consent Mode): off by default. Set GTM Container ID only for your own configured container.
+- Manage Category-marked Scripts: off by default. Enables native upstream management of explicitly marked template scripts.
+- Category Cookie Cleanup Rules (JSON): defaults to an empty object. Explicit scoped name or prefix rules; no arbitrary scripts or regex. See [Tracking integration](TRACKING_INTEGRATION.md).
 - Default Language: a key in Translations.
 - Translations: native JSON Code field, keyed by lowercase locale (e.g. en, tr, de, pt-br, zh-hant). English and Turkish are seed examples, not a language allowlist.
 
@@ -32,4 +35,4 @@ The cookie fcc_consent uses the upstream preference lifecycle (host-only via an 
 
 The public API is GET /api/method/frappe_cookie_consent.api.get_public_config and exposes only validated non-secret presentation settings. Its disabled or invalid response is {"enabled": false}. The JSON translations are public by design; do not enter private data or credentials.
 
-The foundation deliberately does not manage tracking scripts or delete vendor cookies. Do not connect production analytics or marketing until the later consent-gating and logging milestones are verified.
+Do not connect production analytics or marketing until the real container and cookie behavior have been verified. The app controls only its own loader and the marked scripts on included pages.

@@ -62,6 +62,27 @@
         return fallback;
     }
 
+    function cleanupCookies(config, category) {
+        const rules = config.cookie_cleanup_rules && config.cookie_cleanup_rules[category];
+        if (!Array.isArray(rules)) return [];
+        const host = (window.location.hostname || "").toLowerCase();
+        const result = [];
+        for (const rule of rules) {
+            if (!rule || typeof rule !== "object") continue;
+            const domain = typeof rule.domain === "string" ? rule.domain.replace(/^\./, "").toLowerCase() : "";
+            if (domain && host !== domain && !host.endsWith("." + domain)) continue;
+            const name = typeof rule.name === "string" ? rule.name : null;
+            const prefix = typeof rule.prefix === "string" ? rule.prefix : null;
+            if ((name === null) === (prefix === null)) continue;
+            if (!/^[A-Za-z0-9_.-]{1,128}$/.test(name || prefix || "") || (prefix && prefix.length < 3)) continue;
+            const item = {name: name || new RegExp("^" + prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+                path: rule.path || "/"};
+            if (domain) item.domain = rule.domain;
+            result.push(item);
+        }
+        return result;
+    }
+
     async function start() {
         if (!window.CookieConsent || typeof window.CookieConsent.run !== "function") return;
         const response = await fetch(api, {method: "GET", credentials: "same-origin",
@@ -82,18 +103,32 @@
             translations[code] = translation(profile, config);
             if (profile.rtl === true) rtl.push(code);
         }
+        const tracking = window.FrappeCookieConsentTracking
+            ? window.FrappeCookieConsentTracking.setup(config) : {apply() {}};
+        const reloadOnWithdrawal = config.gtm_enabled === true || config.manage_optional_scripts === true;
         const categories = {necessary: {enabled: true, readOnly: true}};
-        if (config.analytics_enabled === true) categories.analytics = {enabled: false};
-        if (config.marketing_enabled === true) categories.marketing = {enabled: false};
+        let autoClear = false;
+        for (const category of ["analytics", "marketing"]) {
+            if (config[category + "_enabled"] !== true) continue;
+            const cookies = cleanupCookies(config, category);
+            categories[category] = {enabled: false};
+            if (reloadOnWithdrawal || cookies.length) {
+                categories[category].autoClear = {cookies, reloadPage: reloadOnWithdrawal};
+                autoClear = true;
+            }
+        }
+        function handleConsent({cookie}) {
+            logger.record(cookie, language);
+            tracking.apply(cookie);
+        }
 
         await window.CookieConsent.run({
             mode: "opt-in",
             revision: config.revision,
             disablePageInteraction: false,
             hideFromBots: true,
-            // Foundation is a preferences UI only; script and tracking integration is deferred.
-            manageScriptTags: false,
-            autoClearCookies: false,
+            manageScriptTags: config.manage_optional_scripts === true,
+            autoClearCookies: autoClear,
             cookie: {name: "fcc_consent", domain: "", path: "/", sameSite: "Lax",
                 secure: window.location.protocol === "https:", expiresAfterDays: config.expiry_days,
                 useLocalStorage: false},
@@ -102,8 +137,8 @@
                 preferencesModal: {layout: "box", equalWeightButtons: true}
             },
             categories,
-            onConsent: ({cookie}) => logger.record(cookie, language),
-            onChange: ({cookie}) => logger.record(cookie, language),
+            onConsent: handleConsent,
+            onChange: handleConsent,
             language: {default: language, translations, rtl}
         });
         for (const button of document.querySelectorAll("[data-fcc-preferences]")) {
