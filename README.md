@@ -1,43 +1,46 @@
 # Frappe Cookie Consent
 
-An open-source, self-hosted cookie consent application for Frappe Framework v16.
+An open-source, self-hosted cookie consent management application for **Frappe Framework v16** (Python 3.14+, no ERPNext dependency).
 
-**Powered by [Orestbida CookieConsent v3](https://github.com/orestbida/cookieconsent).** This project uses the upstream consent UI and preference lifecycle rather than implementing a second consent engine. The upstream MIT-licensed v3.3.1 browser assets are self-hosted and unmodified; see [third-party notices](docs/THIRD_PARTY.md).
+**Powered by [Orestbida CookieConsent v3](https://github.com/orestbida/cookieconsent).** This application uses the upstream consent UI and preference lifecycle rather than implementing a second consent engine. The upstream MIT-licensed v3.3.1 browser assets are self-hosted and unmodified; see [third-party notices](docs/THIRD_PARTY.md).
 
-## Status: v0.4.0 governance, Desk app & retention candidate
+## Features (v1.0.0)
 
-- Native Frappe v16 Desk app (`add_to_apps_screen`, Desktop Icon, and System Manager-only **Frappe Cookie Consent** Workspace).
-- Native single DocType: **Frappe Cookie Consent Settings**, read-only **Frappe Cookie Consent Log**, and immutable **Frappe Cookie Consent Policy Snapshot**.
-- Explicit public-page integration; no global website or Desk hooks.
-- Opt-in preferences, necessary/analytics/marketing categories, revision and expiry.
-- Equal accept/reject controls and reopening preferences.
-- Configurable language profiles, with English and Turkish examples. Add any language in settings without changing JavaScript. Document locale drives selection; the site-configured fallback applies if unavailable.
-- Optional anonymous server-side consent events, idempotent retries and native read-only log access.
-- Optional Basic Consent Mode v2 and GTM integration; native Orestbida category scripts and scoped cookie cleanup.
-- Immutable policy/disclosure revision snapshots, opt-in retention/pruning, and System Manager JSON export & `consent_id` erasure controls.
-- No external SaaS, CDN, or ERPNext requirement for the consent UI and logging. GTM is an optional external service.
+- **Native Frappe v16 Desk App & Workspace:** Appears as **Cookie Consent** in Frappe's Apps screen (`add_to_apps_screen`), Desktop Icon grid, and Desk Workspace for **System Managers only**. No Frappe core edits.
+- **Explicit Public-Page Opt-In:** Included only on intended public templates (`consent_assets.html` and `consent_preferences.html`). Never injects global `app_include_js`, `web_include_js`, or `web_include_css` into Desk, login, or customer portals.
+- **Fail-Closed Defaults:** Banner, server-side logging, GTM integration, category-marked script management, and automatic log pruning all start disabled. When disabled, `get_public_config` returns strictly `{"enabled": false}`.
+- **Opt-In Preference Lifecycle:** Necessary, analytics, and marketing categories; equal-weight accept/reject controls; preference reopening; policy revision reset and configurable preference expiry (1–365 days).
+- **Extensible Localization & RTL:** Configurable JSON language profiles (English and Turkish seed examples; add any language or regional locale without changing JavaScript), document-driven locale matching with explicit fallback, and RTL support. Escapes plain text before rendering.
+- **Optional Anonymous Consent Logging:** Read-only **Frappe Cookie Consent Log** DocType, credential-free/referrer-free POST with native IP rate limiting, deterministic SHA-256 deduplication, bounded offline retry queue, and expiring persistent acknowledgement (no polling). No IP, account ID, User-Agent, or page URL stored in consent rows.
+- **Optional Basic Consent Mode v2 & Scoped Cleanup:** Default-denied Google Consent Mode v2 signals, single gated GTM container load only after an offered optional category is granted, conflict fail-closed detection, native Orestbida category-marked script activation, explicit name/prefix cookie cleanup rules protecting essential/session cookies, and native reload on withdrawal.
+- **Governance, Policy Snapshots & Retention:** Immutable **Frappe Cookie Consent Policy Snapshot** records per published policy state, opt-in retention days with dry-run/manual/daily scheduled pruning, and System Manager-only JSON export (pairing logs with policy snapshots) and `consent_id` erasure.
 
-**Optional tracking, logging, and automatic log pruning are disabled by default.** This candidate controls only its own GTM loader and explicitly marked scripts; it cannot control unrelated tags or automatically configure a GTM container. Read [Tracking integration](docs/TRACKING_INTEGRATION.md) and [Governance & retention](docs/GOVERNANCE_AND_RETENTION.md) before production adoption. GDPR/KVKK-oriented controls are technical building blocks, not legal advice, certification or a compliance guarantee.
+## Important Scope & Legal Notice
 
-## Installation
+This application controls only its own GTM loader and explicitly marked scripts on included public pages; it cannot control unrelated tags or automatically configure an external GTM container. Public consent logging is unauthenticated and pseudonymous (server timestamps establish receipt time only). GDPR/KVKK-oriented controls are technical building blocks, **not** legal advice, statutory certification, or a compliance guarantee. Review disclosures, GTM additional consent checks, and retention periods with qualified privacy counsel before enabling production tracking.
 
-See [Installation](docs/INSTALLATION.md), [Configuration](docs/CONFIGURATION.md), [Consent logging](docs/CONSENT_LOGGING.md), [Tracking integration](docs/TRACKING_INTEGRATION.md), and [Governance & retention](docs/GOVERNANCE_AND_RETENTION.md). The banner, server-side logging, optional tracking integrations, and automatic pruning are disabled by default.
+## Documentation
 
-## Roadmap
+- [Installation, Upgrade & Uninstall](docs/INSTALLATION.md)
+- [Configuration & Localization](docs/CONFIGURATION.md)
+- [Consent Event Logging](docs/CONSENT_LOGGING.md)
+- [Consent-Controlled Tracking & GTM](docs/TRACKING_INTEGRATION.md)
+- [Governance, Policy Snapshots, Retention & Export](docs/GOVERNANCE_AND_RETENTION.md)
+- [Third-Party Notices](docs/THIRD_PARTY.md)
+- [Changelog](CHANGELOG.md)
 
-- v0.1: native settings, opt-in preference UI, locale profiles.
-- v0.2: event-based consent recording, validation, idempotency, data minimization and native authorized log access.
-- v0.3: Basic Consent Mode v2, GTM gating, withdrawal and category-scoped cleanup.
-- v0.4: Desk app & workspace, immutable policy/disclosure revision snapshots, retention/pruning and export/erasure controls; GDPR/KVKK-oriented documentation.
-- v0.9: end-to-end verification including Ratbe corporate site.
-- v1.0: human-accepted stable release.
+## Testing
 
-v0.1, v0.2 and v0.3 are merged. v0.4 is a candidate awaiting runtime verification and maintainer acceptance; later milestones are planned.
+- **Standalone source tests (no Frappe runtime required):**
+  - `python3 -m unittest discover -s tests -v`
+  - `node --test tests/*.test.cjs`
+- **Native Frappe integration tests (on a Frappe v16 bench site):**
+  - `bench --site YOUR_SITE run-tests --app frappe_cookie_consent`
 
-## Source tests
+## Compatibility
 
-`python -m unittest discover -s tests -v` and `node --test tests/*.test.cjs`. These do not replace runtime acceptance.
+Verified against **Frappe Framework v16.65.0** (Python 3.14, MariaDB, Redis) with standalone unit suites, isolated native install/upgrade/Desk/WSGI checks, and real headless Chrome end-to-end tests. See [Installation](docs/INSTALLATION.md) for operator pre-production checks (including full `bench migrate` on your target bench and real GTM + Tag Assistant container verification).
 
 ## License
 
-MIT, see [LICENSE](LICENSE). CookieConsent is separately MIT-licensed by Orest Bida.
+MIT, see [LICENSE](LICENSE). Orestbida CookieConsent v3.3.1 is separately MIT-licensed by Orest Bida.

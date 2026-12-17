@@ -1,41 +1,74 @@
-# Installation (v0.4.0 governance & Desk app candidate)
+# Installation, Upgrade & Uninstall (v1.0.0)
 
-Frappe v16, Python 3.14+; ERPNext is not required. Standard Frappe Bench commands (or the equivalent operations in your supported Pilot setup). Use a disposable development site until real runtime smoke tests have passed. The PR must be reviewed/merged before treating the default branch as installable.
+**Requirements:** Frappe Framework v16 (`>=16.0.0,<17.0.0`), Python `>=3.14`. ERPNext is not required. No external CDN or npm runtime dependency is needed for the consent UI and logging.
+
+## Fresh Installation
+
+Standard Frappe Bench commands (or the equivalent operations in your supported deployment workflow):
 
 ```sh
-bench get-app https://github.com/hakanarik/frappe_cookie_consent
-bench --site YOUR_DEV_SITE install-app frappe_cookie_consent
-bench --site YOUR_DEV_SITE migrate
+bench get-app https://github.com/hakanarik/frappe_cookie_consent --branch main
+bench --site YOUR_SITE install-app frappe_cookie_consent
+bench --site YOUR_SITE migrate
 bench build --app frappe_cookie_consent
-bench --site YOUR_DEV_SITE clear-cache
+bench --site YOUR_SITE clear-cache
 ```
 
-For candidate validation, use the explicitly reviewed development branch with the bench get-app branch option, not an unverified release. Check that the site's installed applications include the app and that **Frappe Cookie Consent Settings** opens as System Manager. Install starts disabled. The vendored browser assets are served from the normal Frappe app asset path; no external CDN or npm runtime dependency is needed.
+After installation:
+1. Sign in as a **System Manager**.
+2. Open **Cookie Consent** from the Frappe Apps screen (`/apps`) or navigate to `/desk/frappe-cookie-consent`.
+3. Confirm **Frappe Cookie Consent Settings** opens and starts **disabled** (`enabled = 0`, logging off, tracking off, automatic pruning off).
+4. Confirm guest `GET /api/method/frappe_cookie_consent.api.get_public_config` returns strictly `{"enabled": false}`.
 
-## Public template integration
+## Upgrading from v0.2 / v0.3 / v0.4 to v1.0.0
 
-Insert the following only in the shared head of the intended public website templates, before optional scripts. Remove independently loaded Google tags, GTM snippets, measurement preconnects and GTM noscript iframes:
+Back up your site database first, then pull the new release and migrate:
+
+```sh
+bench --site YOUR_SITE backup
+cd apps/frappe_cookie_consent && git fetch --tags && git checkout v1.0.0
+cd ../..
+bench --site YOUR_SITE migrate
+bench build --app frappe_cookie_consent
+bench --site YOUR_SITE clear-cache
+```
+
+Upgrading preserves existing **Frappe Cookie Consent Settings** (including custom language profiles) and **Frappe Cookie Consent Log** rows. Newly introduced tracking, cleanup, and automatic retention options remain disabled/empty until explicitly configured.
+
+## Public Template Integration
+
+Insert the following **only** in the shared `<head>` of the intended public website templates, before optional scripts. Remove independently loaded Google tags, GTM snippets, measurement preconnects, and GTM noscript iframes first:
 
 ```jinja
-{% include "templates/frappe_cookie_consent/consent_assets.html" %}
+{% include "templates/frappe_cookie_consent/consent_assets.html" ignore missing %}
 ```
 
-In the footer of those same pages:
+In the footer of those same public pages:
 
 ```jinja
-{% include "templates/frappe_cookie_consent/consent_preferences.html" %}
+{% include "templates/frappe_cookie_consent/consent_preferences.html" ignore missing %}
 ```
 
-For a custom HTML template using different include resolution, copy those two small HTML snippets from the application and use the same Frappe asset URLs. Do not put them in global Website Settings Head HTML if that would reach excluded routes; never add them to Desk. No core edits. In a custom SSR site, ensure the HTML lang attribute reflects the selected page language.
+Using Jinja `ignore missing` keeps public pages functional if the app is later uninstalled. Do **not** put these includes in global Website Settings Head HTML if that would reach excluded routes; never add them to Desk, login, or customer portals. No Frappe core edits are needed. Ensure `<html lang="...">` reflects the active page language.
 
-Disable and remove the two includes to roll back the integration. A stored preference may remain until expiry. Remove marked scripts if decommissioning the integration and review existing vendor cookies separately. Do not clear unrelated session or security cookies.
+## Rollback & Uninstall
 
-## Acceptance on a real site (not executed by source-only tests)
+1. Disable **Enabled** in **Frappe Cookie Consent Settings** (or remove the two template includes) to stop rendering the banner and optional loaders immediately.
+2. Export any required consent logs and policy snapshots via **Frappe Cookie Consent Settings → Governance → Export Consent Records (JSON)** before uninstalling.
+3. Uninstall using standard Bench commands on the target site:
 
-- Install, migrate and build; verify the Settings singleton and permissions.
-- Confirm enabled is false by default. Guest GET returns only enabled=false.
-- Set the real language profiles in Settings, offer at least one optional category for test purposes and enable. Confirm guest and signed-in public page behavior.
-- Check EN, TR, a newly added language (including regional and RTL examples), and fallback; no browser language override.
-- Verify accept/reject, independent category selection, persistence across reload/language, preference reopening, revision reset, expiry, accessibility and mobile/desktop.
-- Check excluded Desk, login, portal and other public pages without includes; no assets, banner or optional network activity.
-- Confirm no external tracking or script activation with the default settings. Verify the v0.2 logging behavior remains intact. On an existing v0.2 test installation, migrate and verify the previous preferences/settings/log rows are retained and tracking options remain disabled. See [Tracking integration](TRACKING_INTEGRATION.md) for required browser and real GTM acceptance.
+```sh
+bench --site YOUR_SITE uninstall-app frappe_cookie_consent
+bench --site YOUR_SITE clear-cache
+```
+
+Existing visitor `fcc_consent` cookies expire naturally. Remove any category-marked scripts if decommissioning the integration and review existing vendor cookies separately.
+
+## Verification & Pre-Production Checklist
+
+Before enabling on a production site, verify on a staging/test site:
+- Fresh install or upgrade, `bench migrate`, `bench build`, Desk Workspace visibility (System Manager only), and Guest denial on Settings, Log, Policy Snapshot, and admin endpoints.
+- Disabled state returns only `{"enabled": false}`; excluded routes (Desk, login, portal) load zero consent assets or requests.
+- Real language profiles (including regional/RTL fallbacks), policy links, equal accept/reject controls, persistence across reload/locale navigation, preference reopening, and revision reset.
+- Policy Snapshot capture on enabled save, retention dry-run/pruning, and JSON export / `consent_id` erasure.
+- With a dedicated test GTM container and Tag Assistant: verify Additional Consent Checks on every optional tag (including partial grants where only one optional category is accepted), single GTM loader, scoped cookie cleanup, and preservation of essential session cookies. See [Tracking integration](TRACKING_INTEGRATION.md) and [Governance & retention](GOVERNANCE_AND_RETENTION.md).
