@@ -1,11 +1,16 @@
 [project]
 name = "frappe_cookie_consent"
-authors = [{ name = "Hakan Arik" }]
-description = "Self-hosted cookie consent management for Frappe, powered by Orestbida CookieConsent."
+authors = [{ name = "Hakan Arik", email = "arikhakan@gmail.com" }]
+description = "Self-hosted cookie consent management for Frappe Framework v16, powered by Orestbida CookieConsent."
+license = "MIT"
 requires-python = ">=3.14"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/hakanarik/frappe_cookie_consent"
+Issues = "https://github.com/hakanarik/frappe_cookie_consent/issues"
 
 [build-system]
 requires = ["flit_core >=3.4,<4"]
