@@ -7,6 +7,11 @@ from frappe.rate_limiter import rate_limit
 
 from frappe_cookie_consent.config import public_config
 from frappe_cookie_consent.events import event_id, normalize_event, utc_now, validate_current_policy
+from frappe_cookie_consent.retention import (
+    delete_consent_records_impl,
+    export_consent_records_impl,
+    prune_expired_logs_impl,
+)
 
 SETTINGS = "Frappe Cookie Consent Settings"
 EVENT = "Frappe Cookie Consent Log"
@@ -74,3 +79,26 @@ def record_consent(payload, config):
         # This DocType has no other unique constraints.
         pass
     return {"saved": True, "event_id": key}
+
+
+@frappe.whitelist(methods=["GET", "POST"])
+def export_consent_records(consent_id=None, from_date=None, to_date=None, limit=1000):
+    """System Manager-only export pairing consent log rows with policy revision snapshots."""
+    return export_consent_records_impl(
+        consent_id=consent_id,
+        from_date=from_date,
+        to_date=to_date,
+        limit=limit,
+    )
+
+
+@frappe.whitelist(methods=["POST"])
+def delete_consent_records(consent_id):
+    """System Manager-only erasure of consent log rows for a specific UUIDv4 consent_id."""
+    return delete_consent_records_impl(consent_id=consent_id)
+
+
+@frappe.whitelist(methods=["POST"])
+def prune_expired_logs(dry_run=False):
+    """System Manager-only dry-run or execution of retention-based log pruning."""
+    return prune_expired_logs_impl(dry_run=dry_run)

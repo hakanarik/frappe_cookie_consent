@@ -10,6 +10,8 @@ Open **Frappe Cookie Consent Settings** in Desk as System Manager.
 - Enable Google Tag Manager (Basic Consent Mode): off by default. Set GTM Container ID only for your own configured container.
 - Manage Category-marked Scripts: off by default. Enables native upstream management of explicitly marked template scripts.
 - Category Cookie Cleanup Rules (JSON): defaults to an empty object. Explicit scoped name or prefix rules; no arbitrary scripts or regex. See [Tracking integration](TRACKING_INTEGRATION.md).
+- Consent Log Retention (Days): defaults to `0` (no automatic cutoff; valid range `0` or `1–3650` days). Administrative setting only; never returned by the public API.
+- Automatically Prune Expired Consent Logs Daily: off by default. Requires `Consent Log Retention (Days) >= 1` and Frappe's daily scheduler. See [Governance & retention](GOVERNANCE_AND_RETENTION.md).
 - Default Language: a key in Translations.
 - Translations: native JSON Code field, keyed by lowercase locale (e.g. en, tr, de, pt-br, zh-hant). English and Turkish are seed examples, not a language allowlist.
 
